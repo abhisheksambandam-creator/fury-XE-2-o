@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>LUXE APP</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system, sans-serif;}
+body{
+background:radial-gradient(circle at top,#111,#000);
+color:#fff;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* APP CONTAINER */
+.app{
+width:380px;
+height:90vh;
+background:rgba(255,255,255,0.03);
+backdrop-filter:blur(20px);
+border-radius:25px;
+padding:20px;
+display:flex;
+flex-direction:column;
+overflow:hidden;
+box-shadow:0 20px 60px rgba(0,0,0,0.7);
+}
+
+/* HEADER */
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+.logo{color:#d4af37;font-weight:600}
+
+/* SCROLL AREA */
+.content{
+flex:1;
+overflow-y:auto;
+}
+
+/* CARD */
+.card{
+background:rgba(255,255,255,0.05);
+border-radius:18px;
+padding:15px;
+margin-bottom:15px;
+transition:.3s;
+}
+.card:hover{
+transform:scale(1.02);
+background:rgba(255,255,255,0.08);
+}
+
+/* PRODUCT */
+.product{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+/* BUTTON */
+.btn{
+background:#d4af37;
+border:none;
+padding:8px 16px;
+border-radius:20px;
+cursor:pointer;
+font-size:12px;
+}
+
+/* INPUT */
+input{
+width:100%;
+padding:10px;
+border:none;
+border-radius:10px;
+margin:5px 0;
+background:#111;
+color:#fff;
+}
+
+/* FOOTER */
+.footer{
+display:flex;
+justify-content:space-between;
+margin-top:10px;
+}
+
+/* ANIM */
+.fade{
+animation:fade .5s ease;
+}
+@keyframes fade{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+<div class="logo">LUXE</div>
+<div>🛒 <span id="cartCount">0</span></div>
+</div>
+
+<div class="content" id="content">
+
+<!-- PRODUCTS -->
+<div class="card">
+<h3>Products</h3>
+<div id="products"></div>
+</div>
+
+<!-- ADD PRODUCT -->
+<div class="card">
+<h3>Add Product</h3>
+<input id="name" placeholder="Name">
+<input id="price" placeholder="Price">
+<button class="btn" onclick="addProduct()">Add</button>
+</div>
+
+</div>
+
+<div class="footer">
+<button class="btn" onclick="checkout()">Checkout</button>
+</div>
+
+</div>
+
+<script>
+
+/* DATA */
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+/* INIT */
+updateCart();
+render();
+
+/* RENDER */
+function render(){
+productsDiv.innerHTML="";
+products.forEach((p,i)=>{
+productsDiv.innerHTML+=`
+<div class="product fade">
+<span>${p.name} - ₹${p.price}</span>
+<button class="btn" onclick="add(${p.price})">Add</button>
+</div>`;
+});
+}
+
+/* ADD PRODUCT */
+function addProduct(){
+let n=name.value;
+let p=parseInt(price.value);
+
+if(!n || !p){alert("Fill");return;}
+
+products.push({name:n,price:p});
+localStorage.setItem("products",JSON.stringify(products));
+
+name.value="";price.value="";
+render();
+}
+
+/* CART */
+function add(price){
+cart.push(price);
+localStorage.setItem("cart",JSON.stringify(cart));
+updateCart();
+}
+
+function updateCart(){
+cartCount.innerText=cart.length;
+}
+
+/* CHECKOUT */
+function checkout(){
+if(cart.length===0){alert("Empty");return;}
+alert("Order placed ✨");
+cart=[];
+localStorage.removeItem("cart");
+updateCart();
+}
+
+</script>
+
+</body>
+</html>
